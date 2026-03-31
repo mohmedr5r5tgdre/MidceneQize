@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Quiz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+            color: #000000;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        #login-container {
+            margin-top: 20vh;
+            text-align: center;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        #quiz-container {
+            display: none;
+            width: 90%;
+            max-width: 800px;
+            margin-top: 20px;
+            padding-bottom: 40px;
+        }
+        input[type="password"] {
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            width: 250px;
+            text-align: center;
+            outline: none;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            background-color: #222;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #555;
+        }
+        .question-card {
+            margin-bottom: 20px;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            direction: ltr;
+            text-align: left;
+            background-color: #fafafa;
+        }
+        .question-card h3 {
+            margin-top: 0;
+            font-size: 17px;
+            color: #111;
+        }
+        .options label {
+            display: block;
+            margin: 10px 0;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        #result-container {
+            margin-top: 25px;
+            padding: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            border: 2px solid #222;
+            border-radius: 6px;
+            display: none;
+        }
+        footer {
+            margin-top: auto;
+            padding: 20px;
+            font-size: 15px;
+            color: #666;
+            font-weight: bold;
+        }
+        #error-msg {
+            color: red;
+            margin-top: 10px;
+            display: none;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-container">
+        <h2>تسجيل الدخول للاختبار</h2>
+        <input type="password" id="password" placeholder="أدخل كلمة المرور"><br>
+        <button onclick="checkPassword()">دخول</button>
+        <div id="error-msg">كلمة المرور غير صحيحة، حاول مرة أخرى.</div>
+    </div>
+
+    <div id="quiz-container">
+        <h1 style="text-align: center; border-bottom: 1px solid #ddd; padding-bottom: 10px;">Comprehensive Medical Quiz</h1>
+        <div id="questions-list"></div>
+        <button onclick="submitQuiz()" style="width: 100%; margin-top: 20px; font-size: 18px;">إرسال الإجابات وإظهار النتيجة</button>
+        <div id="result-container"></div>
+    </div>
+
+    <footer>by Mohamed Atef</footer>
+
+    <script>
+        function checkPassword() {
+            var pass = document.getElementById("password").value;
+            if (pass === "123456M") {
+                document.getElementById("login-container").style.display = "none";
+                document.getElementById("quiz-container").style.display = "block";
+                renderQuestions();
+            } else {
+                document.getElementById("error-msg").style.display = "block";
+            }
+        }
+
+        const quizData = [
+            // Asthma & COPD
+            {q: "Asthma is a chronic disease characterized by recurrent attacks of:", o: ["Fever and chills", "Breathlessness and wheezing", "Chest pain and sweating", "Productive cough and hemoptysis"], a: 1},
+            {q: "Which of the following is NOT a component of asthma pathophysiology?", o: ["Airway inflammation", "Intermittent airflow obstruction", "Continuous airflow obstruction", "Bronchial hyper-responsiveness"], a: 2},
+            {q: "What characteristic sound is heard when an asthma patient breathes?", o: ["Crackles", "Whistling (Wheezing)", "Stridor", "Grunting"], a: 1},
+            {q: "Asthma symptoms are also commonly known as:", o: ["Asthma flare-ups", "Asthma drops", "Asthma blocks", "Asthma pauses"], a: 0},
+            {q: "Which breathing test is primarily used to diagnose asthma?", o: ["ECG", "Spirometry test", "MRI", "Endoscopy"], a: 1},
+            {q: "Moderate to severe asthma requires long-term daily medications such as:", o: ["Antibiotics", "Corticosteroids", "Beta-blockers", "Diuretics"], a: 1},
+            {q: "Which is a short-acting medication used if asthma symptoms occur?", o: ["Budesonide", "Mometasone", "Inhaled short-acting beta agonists", "Flunisolide"], a: 2},
+            {q: "COPD stands for:", o: ["Chronic Obstructive Pulmonary Disease", "Coronary Obstructive Pulmonary Disease", "Chronic Obstructive Pleural Disease", "Chronic Overactive Pulmonary Disease"], a: 0},
+            {q: "The most common cause of COPD is:", o: ["Viral infection", "Chronic exposure to cigarette smoke", "Genetic mutation", "Autoimmune disease"], a: 1},
+            {q: "Smoking or irritants cause which cells to accumulate in the airways?", o: ["Red blood cells", "Neutrophils and T-lymphocytes", "Platelets", "Basophils"], a: 1},
+            {q: "Which of the following is a classic sign/symptom of COPD?", o: ["Decreased mucus", "Increased mucus", "Weight gain", "Bradycardia"], a: 1},
+            {q: "What imaging test is commonly used in diagnosing COPD?", o: ["Ultrasound", "Chest X-rays or CT Scans", "MRI", "PET scan"], a: 1},
+            {q: "Which medication is NOT typically used for COPD treatment?", o: ["Bronchodilators", "Anti-inflammatory drugs", "Insulin", "Antibiotics"], a: 2},
+            {q: "What surgical option is mentioned for COPD?", o: ["Lobectomy", "Lung volume Reduction surgery", "Pneumonectomy", "Tracheostomy"], a: 1},
+            {q: "Oximetry or arterial blood gas testing is often used to diagnose:", o: ["Asthma only", "COPD", "Hyperthyroidism", "Stroke"], a: 1},
+
+            // DKA & Hyperthyroidism
+            {q: "Diabetic ketoacidosis (DKA) mainly affects people with:", o: ["Type 2 diabetes", "Type 1 diabetes", "Gestational diabetes", "Diabetes insipidus"], a: 1},
+            {q: "A classic symptom of DKA is breath that smells:", o: ["Foul", "Fruity (nail varnish)", "Sour", "Bitter"], a: 1},
+            {q: "DKA is directly caused by a lack of:", o: ["Glucagon", "Ketones", "Insulin", "Glucose"], a: 2},
+            {q: "As fat is broken down in DKA, what is released into the body?", o: ["Insulin", "Ketones", "Glycogen", "Protein"], a: 1},
+            {q: "Which of the following is a criteria for diagnosing DKA?", o: ["pH > 7.45", "Bicarbonate > 18 mEq/l", "pH < 7.30", "Hyperkalemia"], a: 2},
+            {q: "Hyperglycemia in DKA is typically defined as blood glucose greater than:", o: ["100 mg/dl", "150 mg/dl", "200 mg/dl", "250 mg/dl"], a: 3},
+            {q: "What specific breathing pattern is a sign of DKA?", o: ["Cheyne-Stokes breathing", "Kussmaul breathing", "Apnea", "Biot's breathing"], a: 1},
+            {q: "In severe DKA, the arterial pH is:", o: ["7.25 - 7.30", "7.00 - 7.24", "< 7.00", "> 7.30"], a: 2},
+            {q: "In moderate DKA, the patient's mental status is typically:", o: ["Alert", "Alert/Drowsy", "Stupor/Coma", "Completely normal"], a: 1},
+            {q: "Rapid fluid replacement in DKA treatment has been associated with:", o: ["Pulmonary edema", "Cerebral edema", "Peripheral edema", "Ascites"], a: 1},
+            {q: "Through which route should insulin be given initially in DKA?", o: ["Intramuscular", "Subcutaneous", "Intravenous", "Oral"], a: 2},
+            {q: "During DKA treatment, dextrose should be added to IV fluids when serum glucose is:", o: ["< 250 mg/dl", "< 100 mg/dl", "< 300 mg/dl", "< 200 mg/dl"], a: 0},
+            {q: "Which of the following is a clinical feature of hyperthyroidism?", o: ["Weight gain", "Heat intolerance", "Bradycardia", "Constipation"], a: 1},
+            {q: "Which autoantibodies are often positive in Graves' disease?", o: ["ANA", "Thyroid-stimulating immunoglobulin", "Anti-dsDNA", "Rheumatoid Factor"], a: 1},
+            {q: "Which medication provides symptomatic relief of catecholamine-mediated symptoms in hyperthyroidism?", o: ["Methimazole", "Propylthiouracil", "Propranolol", "Radioactive iodine"], a: 2},
+            {q: "What is the surgical treatment for failure of medical therapy in hyperthyroidism?", o: ["Total thyroidectomy", "Subtotal thyroidectomy", "Lobectomy", "Isthmusectomy"], a: 1},
+
+            // Renal Disorders
+            {q: "Acute renal failure is characterized by a rapid reduction of renal functions usually associated with:", o: ["Polyuria", "Oliguria", "Hematuria", "Dysuria"], a: 1},
+            {q: "Acute renal failure is defined by an increase in serum creatinine of:", o: [">0.1 mg/dl", ">0.3 mg/dl within 48 hours", ">1.0 mg/dl", ">0.5 mg/dl"], a: 1},
+            {q: "Pre-renal causes account for what percentage of acute renal failure cases?", o: ["55%", "40%", "5%", "10%"], a: 0},
+            {q: "Which of the following is a post-renal cause of acute renal failure?", o: ["Septic shock", "Bilateral ureteric obstruction", "Acute tubular necrosis", "Glomerulonephritis"], a: 1},
+            {q: "Which nephrotoxic drugs can cause acute tubular necrosis?", o: ["Penicillin", "Aminoglycosides", "Paracetamol", "Aspirin"], a: 1},
+            {q: "Which of the following is a common cause of chronic renal failure?", o: ["Hypovolemia", "Diabetes Mellitus and Hypertension", "Acute pyelonephritis", "Blood clots"], a: 1},
+            {q: "The polyuria phase of acute renal failure is characterized by urine volume reaching up to:", o: ["1-2 L/day", "2-3 L/day", "5-10 L/day", "10-15 L/day"], a: 2},
+            {q: "Uremic syndrome in chronic renal failure can present with flapping tremors known as:", o: ["Chorea", "Asterixis", "Myoclonus", "Athetosis"], a: 1},
+            {q: "Anemia in chronic renal failure is primarily due to:", o: ["Iron deficiency", "Decreased production of erythropoietin", "Continuous blood loss", "Vitamin B12 deficiency"], a: 1},
+            {q: "What is the best initial investigation for renal disorders?", o: ["Renal CT", "MRI", "Abdominal ultrasound", "Angiography"], a: 2},
+            {q: "Dialysis is indicated when serum creatinine is greater than:", o: ["2 mg/dl", "5 mg/dl", "10 mg/dl", "15 mg/dl"], a: 2},
+            {q: "Dialysis is indicated when blood urea level is above:", o: ["50 mg/dl", "100 mg/dl", "150 mg/dl", "200 mg/dl"], a: 3},
+            {q: "Dialysis is indicated when serum Potassium (K) is:", o: ["> 5 mEq/L", "> 6 mEq/L", "> 7 mEq/L", "> 4 mEq/L"], a: 2},
+            {q: "Which of the following is a known complication of dialysis?", o: ["Hyperkalemia", "Infection (HBV, HCV)", "Hypertension", "Polyuria"], a: 1},
+
+            // Rheumatic, Ischemic, Heart failure
+            {q: "Acute Rheumatic Fever usually affects children between the ages of:", o: ["1 and 5", "5 and 15", "15 and 25", "25 and 35"], a: 1},
+            {q: "Acute Rheumatic Fever typically occurs 1-5 weeks after a:", o: ["Skin infection", "Throat infection", "Ear infection", "Urinary tract infection"], a: 1},
+            {q: "The diagnosis of Acute Rheumatic Fever is based on:", o: ["Duke's criteria", "Jones' criteria", "Framingham criteria", "Centor criteria"], a: 1},
+            {q: "Which of the following is a MAJOR criterion for Acute Rheumatic Fever?", o: ["Fever", "Arthralgias", "Erythema marginatum", "PR prolongation"], a: 2},
+            {q: "Which of the following is a MINOR criterion for Acute Rheumatic Fever?", o: ["Chorea", "Carditis", "Subcutaneous nodules", "Elevated C-reactive protein"], a: 3},
+            {q: "If a streptococcal infection is still present, what is the indicated treatment?", o: ["Salicylates", "Corticosteroids", "Penicillin", "NSAIDs"], a: 2},
+            {q: "Prevention of recurrent streptococcal pharyngitis is recommended until what age?", o: ["12 years", "15 years", "18 years", "21 years"], a: 2},
+            {q: "Acute Coronary Syndrome involves prolonged chest pain typically lasting more than:", o: ["10 minutes", "20 minutes", "30 minutes", "60 minutes"], a: 2},
+            {q: "In which patients can Acute Coronary Syndrome (MI) be painless?", o: ["Hypertensive patients", "Diabetics", "Asthmatics", "Anemic patients"], a: 1},
+            {q: "Which medications are given for recurrent ischemic pain?", o: ["Aspirin", "Nitroglycerin and morphine", "Heparin", "Beta-blockers"], a: 1},
+            {q: "Which of the following is a common symptom of heart failure?", o: ["Shortness of breath after activity", "Unexplained weight loss", "Hyperactivity", "Increased appetite"], a: 0},
+            {q: "When heart failure symptoms develop quickly, it is called:", o: ["Chronic heart failure", "Acute heart failure", "Subacute heart failure", "Transient heart failure"], a: 1},
+            {q: "Which of the following is a cause of heart failure?", o: ["Hypotension", "Coronary heart disease", "Asthma", "Peptic ulcer"], a: 1},
+            {q: "What investigation records the electrical activity of the heart?", o: ["Echocardiogram", "Chest X-ray", "Electrocardiogram (ECG)", "MRI"], a: 2},
+            {q: "Which of the following drug classes is used to treat heart failure?", o: ["Diuretics", "Corticosteroids", "Antibiotics", "Antihistamines"], a: 0},
+
+            // Stroke
+            {q: "The main symptoms of a stroke can be remembered with the acronym:", o: ["QUICK", "FAST", "RUSH", "HURRY"], a: 1},
+            {q: "In the FAST acronym for stroke, the 'F' stands for:", o: ["Feet", "Fingers", "Face", "Forearm"], a: 2},
+            {q: "In the FAST acronym for stroke, the 'S' stands for:", o: ["Smile", "Speech", "Sight", "Sensation"], a: 1},
+            {q: "Complete paralysis of one side of the body is a major symptom of:", o: ["Asthma", "Heart failure", "Stroke", "Hyperthyroidism"], a: 2},
+            {q: "Difficulty swallowing following a stroke is medically known as:", o: ["Dysphasia", "Dysphagia", "Dyspnea", "Dyspepsia"], a: 1},
+            {q: "Ischemic strokes account for what percentage of all stroke cases?", o: ["50%", "70%", "85%", "95%"], a: 2},
+            {q: "A stroke where a weakened blood vessel supplying the brain bursts is called:", o: ["Ischemic", "Hemorrhagic", "TIA", "Embolic"], a: 1},
+            {q: "What does TIA stand for?", o: ["Transient Ischaemic Attack", "Total Ischemic Attack", "Temporary Ischemic Attack", "Transient Infarction Attack"], a: 0},
+            {q: "Ischemic strokes happen when a blood clot blocks the flow of:", o: ["Cerebrospinal fluid", "Blood and oxygen", "Lymph", "Plasma"], a: 1},
+            {q: "Fatty deposits that line and block the arteries are known as:", o: ["Thrombus", "Embolus", "Plaques", "Aneurysms"], a: 2},
+            {q: "The process of arteries becoming narrowed by fatty deposits over time is called:", o: ["Arteriosclerosis", "Atherosclerosis", "Thrombosis", "Embolism"], a: 1},
+            {q: "Which of the following is a major risk factor for an ischemic stroke?", o: ["Hypotension", "High blood pressure", "Low cholesterol", "Underweight"], a: 1},
+            {q: "Hemorrhagic strokes happen when:", o: ["A blood clot travels to the brain", "Plaque ruptures", "A blood vessel inside the skull bursts", "Vessels spasm excessively"], a: 2},
+            {q: "The main cause of a hemorrhagic stroke is:", o: ["Diabetes", "High blood pressure", "Smoking", "Obesity"], a: 1},
+            {q: "A balloon-like expansion of a blood vessel that can rupture is called a:", o: ["Plaque", "Thrombus", "Brain aneurysm", "Embolus"], a: 2},
+            {q: "Which test is essential for anybody who has had a stroke before eating or drinking?", o: ["ECG", "Swallow test", "Spirometry", "Treadmill test"], a: 1},
+            {q: "When food and drink get into the lungs due to swallowing issues, it is called:", o: ["Digestion", "Aspiration", "Respiration", "Expiration"], a: 1},
+            {q: "Thrombolysis is a treatment specifically for:", o: ["Hemorrhagic stroke", "Ischemic stroke", "Both types", "Neither type"], a: 1},
+            {q: "Which medication helps control cholesterol and is used in treating ischemic strokes?", o: ["Statins", "Beta-blockers", "Insulin", "Bronchodilators"], a: 0},
+            {q: "A surgical procedure to repair damaged blood vessels in hemorrhagic stroke is called a:", o: ["Laparotomy", "Craniotomy", "Thoracotomy", "Tracheotomy"], a: 1},
+
+            // Hypertension & Atherosclerosis
+            {q: "Atherosclerosis is the hardening and narrowing of arteries caused by:", o: ["Calcium buildup only", "Cholesterol plaques", "Continuous blood clots", "Protein deposits"], a: 1},
+            {q: "The thin layer of cells lining the inside of the arteries is called the:", o: ["Epithelium", "Endothelium", "Mesothelium", "Pericardium"], a: 1},
+            {q: "Which of the following is a risk factor for developing atherosclerosis?", o: ["Low cholesterol", "High blood pressure", "Hypotension", "High protein diet"], a: 1},
+            {q: "Pain or pressure in your upper body, including the chest, arms, neck, or jaw is known as:", o: ["Stroke", "Angina", "TIA", "Aneurysm"], a: 1},
+            {q: "Which of the following is a complication of atherosclerosis?", o: ["Acute renal failure", "Chronic renal failure", "Liver failure", "Lung cancer"], a: 1},
+            {q: "Peripheral artery disease is a direct complication of:", o: ["Asthma", "Atherosclerosis", "Rheumatic fever", "Hyperthyroidism"], a: 1},
+            {q: "Can lifestyle changes completely remove blockages in atherosclerosis?", o: ["Yes completely", "No, but they lower the risk of heart attacks and strokes", "Yes, if combined with vitamins", "No, they have absolutely no effect"], a: 1},
+            {q: "High blood pressure is now classified as a systolic blood pressure greater than:", o: ["120", "130", "140", "150"], a: 1},
+            {q: "High blood pressure is classified as a diastolic pressure over:", o: ["70", "80", "90", "100"], a: 1},
+            {q: "The clinical picture for most patients with hypertension is that they are:", o: ["Highly symptomatic", "Asymptomatic", "Comatose", "Feverish"], a: 1},
+            {q: "Which of the following is a symptom of severe hypertension?", o: ["Weight loss", "Epistaxis (Nosebleeds)", "Diarrhea", "Wheezing"], a: 1},
+            {q: "Which organ is considered a 'target organ' for damage caused by hypertension?", o: ["Liver", "Spleen", "Retina", "Pancreas"], a: 2},
+            {q: "For people older than 65 years, blood pressure should ideally be lowered to less than:", o: ["140/90", "130/80", "120/80", "110/70"], a: 1},
+            {q: "Which class of drugs acts as Angiotensin-converting enzyme inhibitors?", o: ["Beta-blockers", "ACE inhibitors", "ARBs", "Diuretics"], a: 1},
+            {q: "Calcium channel blockers are used primarily to treat:", o: ["Hypotension", "High blood pressure", "Asthma", "Hypothyroidism"], a: 1},
+            {q: "Quitting smoking is a crucial lifestyle modification for:", o: ["Hypertension only", "Atherosclerosis only", "Both hypertension and atherosclerosis", "Neither"], a: 2},
+            {q: "Which of the following is a severe complication of hypertension?", o: ["Heart attack", "Peptic ulcer", "Gallstones", "Appendicitis"], a: 0},
+            {q: "Alpha-blockers are a type of medication used for:", o: ["High blood pressure", "Asthma", "COPD", "DKA"], a: 0},
+            {q: "Leg pain when walking and numbness are symptoms associated with:", o: ["Asthma", "Atherosclerosis", "Rheumatic fever", "Hyperthyroidism"], a: 1},
+            {q: "What vital role does the endothelium play in arteries?", o: ["Filters blood", "Keeps the inside in shape and smooth to keep blood flowing", "Produces cholesterol", "Contracts to pump blood to the heart"], a: 1}
+        ];
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-list');
+            let htmlContent = '';
+            
+            quizData.forEach((item, index) => {
+                let optionsHtml = '';
+                item.o.forEach((opt, i) => {
+                    optionsHtml += `<label><input type="radio" name="q${index}" value="${i}"> ${opt}</label>`;
+                });
+                htmlContent += `
+                    <div class="question-card">
+                        <h3>Question ${index + 1}: ${item.q}</h3>
+                        <div class="options">${optionsHtml}</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = htmlContent;
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            quizData.forEach((item, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                if (selected && parseInt(selected.value) === item.a) {
+                    score++;
+                }
+            });
+            const resultDiv = document.getElementById('result-container');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `نتيجتك: ${score} من 100`;
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
